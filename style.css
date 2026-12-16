@@ -546,6 +546,23 @@ a {
   }
 }
 
+/* firefox: без размытия под карточками, с ним фон мигает при прокрутке */
+@supports (-moz-appearance: none) {
+  .card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .card:not(.link--accent) {
+    background-color: rgba(46, 34, 28, 0.8);
+  }
+
+  .link:not(.link--accent):hover,
+  .link:not(.link--accent):focus-visible {
+    background-color: rgba(60, 45, 37, 0.85);
+  }
+}
+
 /* если в системе выключены анимации */
 @media (prefers-reduced-motion: reduce) {
   *,
