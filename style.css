@@ -1,59 +1,31 @@
-/* =================================================================
-   yuqqirri — личная визитка
-   -----------------------------------------------------------------
-   Оглавление:
-     1. Палитра и переменные   ← цвета меняются здесь
-     2. Базовые стили
-     3. Декоративный фон
-     4. Стеклянная карточка (общая)
-     5. Профиль
-     6. Ссылки-кнопки
-     7. Теги интересов
-     8. Подвал
-     9. Анимации появления
-    10. Адаптивность
-    11. Уважение к «уменьшить движение»
-   ================================================================= */
-
-
-/* ================= 1. ПАЛИТРА И ПЕРЕМЕННЫЕ ================= */
 :root {
-  /* Фон — тёмный шоколад / графит */
+  /* цвета */
   --bg:            #1c1512;
   --bg-2:          #261c17;
+  --peach:         #ffc29a;
+  --amber:         #f5a04a;
+  --fox:           #e8742f;
+  --ember:         #c9542a;
 
-  /* Тёплые акценты */
-  --peach:         #ffc29a;   /* мягкий персик */
-  --amber:         #f5a04a;   /* янтарь */
-  --fox:           #e8742f;   /* лисий оранжевый */
-  --ember:         #c9542a;   /* тлеющий уголёк */
+  --text:          #fbeee4;
+  --text-muted:    #d6bfae;
+  --text-dim:      #a48c7c;
 
-  /* Текст */
-  --text:          #fbeee4;   /* основной, тёплый белый */
-  --text-muted:    #d6bfae;   /* второстепенный */
-  --text-dim:      #a48c7c;   /* совсем тихий */
-
-  /* Стекло */
+  /* стекло */
   --glass:         rgba(255, 236, 220, 0.06);
   --glass-hover:   rgba(255, 236, 220, 0.10);
   --glass-border:  rgba(255, 210, 175, 0.16);
   --glass-blur:    18px;
 
-  /* Формы и тени */
   --radius:        22px;
   --radius-sm:     14px;
   --shadow:        0 10px 40px -12px rgba(0, 0, 0, 0.55);
   --shadow-hover:  0 18px 50px -14px rgba(232, 116, 47, 0.35);
 
-  /* Ширина колонки контента */
   --max-width:     480px;
-
-  /* Плавность анимаций */
   --ease:          cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-
-/* ================= 2. БАЗОВЫЕ СТИЛИ ================= */
 *,
 *::before,
 *::after {
@@ -72,9 +44,7 @@ body {
   font-size: 16px;
   line-height: 1.6;
   color: var(--text);
-  background:
-    radial-gradient(ellipse at top, var(--bg-2), transparent 70%),
-    var(--bg);
+  background: var(--bg);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -84,13 +54,11 @@ a {
   text-decoration: none;
 }
 
-/* Видимый фокус для навигации с клавиатуры */
 :focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 3px;
 }
 
-/* Основная колонка */
 .page {
   position: relative;
   z-index: 1;
@@ -104,50 +72,53 @@ a {
 }
 
 
-/* ================= 3. ДЕКОРАТИВНЫЙ ФОН ================= */
+/* ---------- фон ---------- */
+
 .bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  background: radial-gradient(ellipse at top, var(--bg-2), transparent 70%), var(--bg);
+  /* отдельный слой, чтобы фон не перерисовывался при прокрутке (в firefox мигал) */
+  transform: translateZ(0);
+  contain: strict;
 }
 
-/* Мягкие размытые «пятна» света */
+/* пятна света. без filter: blur — он и давал мигание в firefox */
 .blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.45;
+  background: radial-gradient(circle closest-side, var(--c), transparent);
+  will-change: transform;
   animation: float 22s ease-in-out infinite alternate;
 }
 
 .blob--1 {
-  width: 420px;
-  height: 420px;
-  top: -120px;
-  left: -100px;
-  background: var(--fox);
+  --c: rgba(232, 116, 47, 0.45);
+  width: 640px;
+  height: 640px;
+  top: -260px;
+  left: -240px;
 }
 
 .blob--2 {
-  width: 360px;
-  height: 360px;
-  bottom: -120px;
-  right: -80px;
-  background: var(--amber);
-  opacity: 0.30;
+  --c: rgba(245, 160, 74, 0.30);
+  width: 560px;
+  height: 560px;
+  bottom: -240px;
+  right: -200px;
   animation-duration: 28s;
   animation-delay: -6s;
 }
 
 .blob--3 {
-  width: 260px;
-  height: 260px;
-  top: 45%;
-  left: 60%;
-  background: var(--ember);
-  opacity: 0.25;
+  --c: rgba(201, 84, 42, 0.25);
+  width: 440px;
+  height: 440px;
+  top: 40%;
+  left: 55%;
   animation-duration: 34s;
   animation-delay: -12s;
 }
@@ -158,7 +129,7 @@ a {
   100% { transform: translate(-30px, 50px) scale(0.95); }
 }
 
-/* Лёгкое «зерно» поверх фона — для тёплой, плёночной текстуры */
+/* шум поверх фона */
 .bg::after {
   content: "";
   position: absolute;
@@ -167,7 +138,7 @@ a {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Падающие листья (создаются в script.js) */
+/* листики (их добавляет script.js) */
 .leaf {
   position: absolute;
   top: -40px;
@@ -192,7 +163,8 @@ a {
 }
 
 
-/* ================= 4. СТЕКЛЯННАЯ КАРТОЧКА ================= */
+/* ---------- карточки ---------- */
+
 .card {
   position: relative;
   background: var(--glass);
@@ -203,7 +175,6 @@ a {
   backdrop-filter: blur(var(--glass-blur)) saturate(140%);
 }
 
-/* Тонкий блик сверху — придаёт «стеклу» объём */
 .card::before {
   content: "";
   position: absolute;
@@ -213,7 +184,6 @@ a {
   pointer-events: none;
 }
 
-/* Заголовки секций */
 .section-title {
   margin: 0 0 10px;
   font-size: 0.78rem;
@@ -225,13 +195,13 @@ a {
 }
 
 
-/* ================= 5. ПРОФИЛЬ ================= */
+/* ---------- профиль ---------- */
+
 .profile {
   padding: 36px 28px 28px;
   text-align: center;
 }
 
-/* Аватарка с вращающимся тёплым кольцом */
 .avatar {
   position: relative;
   width: 128px;
@@ -240,6 +210,7 @@ a {
   border-radius: 50%;
 }
 
+/* крутящееся кольцо */
 .avatar::before {
   content: "";
   position: absolute;
@@ -250,7 +221,6 @@ a {
   z-index: 0;
 }
 
-/* Мягкое свечение под аватаркой */
 .avatar::after {
   content: "";
   position: absolute;
@@ -287,14 +257,12 @@ a {
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: 0.01em;
-  /* Градиентный текст ника */
   background: linear-gradient(90deg, var(--peach), var(--amber) 55%, var(--fox));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Бейдж с местоимениями */
 .badge {
   display: inline-block;
   margin-top: 8px;
@@ -307,7 +275,6 @@ a {
   border-radius: 999px;
 }
 
-/* Блок «Обо мне» */
 .about {
   margin-top: 22px;
   padding-top: 20px;
@@ -321,7 +288,8 @@ a {
 }
 
 
-/* ================= 6. ССЫЛКИ-КНОПКИ ================= */
+/* ---------- ссылки ---------- */
+
 .links {
   display: flex;
   flex-direction: column;
@@ -342,7 +310,7 @@ a {
     box-shadow 0.35s var(--ease);
 }
 
-/* Мягкое пятно света, следующее за курсором (позицию задаёт script.js) */
+/* подсветка под курсором */
 .link::after {
   content: "";
   position: absolute;
@@ -370,7 +338,6 @@ a {
   transform: translateY(-1px) scale(0.99);
 }
 
-/* Круглая подложка для иконки */
 .link__icon {
   flex-shrink: 0;
   display: grid;
@@ -396,7 +363,7 @@ a {
 .link__text {
   display: flex;
   flex-direction: column;
-  min-width: 0;          /* чтобы длинный текст переносился, а не ломал вёрстку */
+  min-width: 0;
   flex: 1;
 }
 
@@ -423,7 +390,7 @@ a {
   color: var(--peach);
 }
 
-/* --- Акцентная кнопка «Поддержать» --- */
+/* донат */
 .link--accent {
   background: linear-gradient(135deg, rgba(232, 116, 47, 0.28), rgba(245, 160, 74, 0.16));
   border-color: rgba(245, 160, 74, 0.45);
@@ -440,7 +407,6 @@ a {
   opacity: 0.85;
 }
 
-/* Сердечко мягко «бьётся» */
 .link--accent .link__icon svg {
   animation: heartbeat 2.4s ease-in-out infinite;
 }
@@ -464,7 +430,8 @@ a {
 }
 
 
-/* ================= 7. ТЕГИ ИНТЕРЕСОВ ================= */
+/* ---------- теги ---------- */
+
 .interests {
   padding: 22px 24px 24px;
 }
@@ -497,7 +464,8 @@ a {
 }
 
 
-/* ================= 8. ПОДВАЛ ================= */
+/* ---------- футер ---------- */
+
 .footer {
   text-align: center;
   font-size: 0.82rem;
@@ -509,8 +477,7 @@ a {
 }
 
 
-/* ================= 9. АНИМАЦИИ ПОЯВЛЕНИЯ ================= */
-/* Блоки мягко «всплывают» по очереди при загрузке */
+/* появление при загрузке */
 .page > * {
   opacity: 0;
   animation: rise 0.8s var(--ease) forwards;
@@ -527,8 +494,8 @@ a {
 }
 
 
-/* ================= 10. АДАПТИВНОСТЬ ================= */
-/* Смартфоны */
+/* ---------- телефоны ---------- */
+
 @media (max-width: 480px) {
   .page {
     padding: 32px 14px 24px;
@@ -560,14 +527,8 @@ a {
   .interests {
     padding: 18px 18px 20px;
   }
-
-  /* На слабых телефонах уменьшаем размытие — так быстрее */
-  .blob {
-    filter: blur(60px);
-  }
 }
 
-/* Большие экраны — чуть шире колонка */
 @media (min-width: 1024px) {
   :root {
     --max-width: 520px;
@@ -578,16 +539,14 @@ a {
   }
 }
 
-/* Если браузер не умеет backdrop-filter — делаем фон карточек плотнее */
+/* если браузер не умеет backdrop-filter */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .card {
     background: rgba(45, 33, 27, 0.92);
   }
 }
 
-
-/* ================= 11. «УМЕНЬШИТЬ ДВИЖЕНИЕ» ================= */
-/* Если в системе включено снижение анимаций — выключаем почти всё */
+/* если в системе выключены анимации */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
